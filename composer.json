@@ -1,0 +1,52 @@
+{
+    "name": "deeep/service-client-bundle",
+    "description": "Symfony bundle: HTTP client with retry, multi-host, circuit breaker, and async support via Fibers",
+    "type": "symfony-bundle",
+    "license": "BSD-3-Clause",
+    "require": {
+        "php": ">=8.4",
+        "guzzlehttp/guzzle": "^7.9",
+        "guzzlehttp/promises": "^2.0",
+        "psr/log": "^3.0",
+        "revolt/event-loop": "^1.0",
+        "symfony/config": "^7.4|^8.0",
+        "symfony/dependency-injection": "^7.4|^8.0",
+        "symfony/http-kernel": "^7.4|^8.0"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-symfony": "^2.0",
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Deeep\\ServiceClient\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Deeep\\ServiceClient\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "phpstan/extension-installer": true
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:coverage": "phpunit --coverage-text",
+        "analyse": "phpstan analyse --memory-limit=-1 --no-progress",
+        "check": [
+            "@analyse",
+            "@test"
+        ]
+    },
+    "scripts-descriptions": {
+        "test": "Run PHPUnit tests",
+        "test:coverage": "Run PHPUnit tests with coverage",
+        "analyse": "Run PHPStan static analysis",
+        "check": "Run all checks (PHPStan + PHPUnit)"
+    }
+}

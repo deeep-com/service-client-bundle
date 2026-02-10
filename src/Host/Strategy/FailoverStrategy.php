@@ -1,0 +1,43 @@
+<?php
+declare(strict_types=1);
+
+namespace Deeep\ServiceClient\Host\Strategy;
+
+use Deeep\ServiceClient\Contract\HostResultInterface;
+use Deeep\ServiceClient\Contract\HostStrategyInterface;
+use Deeep\ServiceClient\Contract\RequestInterface;
+use Deeep\ServiceClient\Exception\AllHostsFailedException;
+use Deeep\ServiceClient\Host\HostResult;
+use Throwable;
+
+final class FailoverStrategy implements HostStrategyInterface
+{
+    public function getName(): string
+    {
+        return 'failover';
+    }
+
+    public function execute(
+        RequestInterface $request,
+        array $hosts,
+        callable $sender,
+    ): HostResultInterface {
+        $failures = [];
+
+        foreach ($hosts as $host) {
+            try {
+                $response = $sender($request, $host);
+
+                if ($response->isSuccess() || $response->isClientError()) {
+                    return new HostResult($response, $host, $failures);
+                }
+
+                $failures[] = ['host' => $host, 'response' => $response];
+            } catch (Throwable $e) {
+                $failures[] = ['host' => $host, 'error' => $e];
+            }
+        }
+
+        throw new AllHostsFailedException($request, $failures);
+    }
+}
